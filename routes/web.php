@@ -33,6 +33,7 @@ use App\Http\Controllers\StockLotPageController;
 
 use App\Http\Controllers\HotelRoomPageController;
 use App\Http\Controllers\ReservationPageController;
+use App\Http\Controllers\FarmStockPageController;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Route;
 
@@ -148,6 +149,9 @@ Route::middleware(['auth', 'active.user'])->group(function () {
         Route::get('/payments', [PaymentPageController::class, 'index'])->name('payments.index');
         Route::post('/payments', [PaymentPageController::class, 'store'])->name('payments.store');
         Route::patch('/payments/{payment}/void', [PaymentPageController::class, 'void'])->name('payments.void');
+
+        Route::post('crop-cycles/{crop_cycle}/to-stock', [FarmStockPageController::class, 'fromCropCycle'])->name('crop-cycles.to-stock');
+        Route::post('livestock-batches/{livestock_batch}/to-stock', [FarmStockPageController::class, 'fromLivestockBatch'])->name('livestock-batches.to-stock');
 
         Route::get('/products', [ProductPageController::class, 'index'])->name('products.index');
         Route::post('/products', [ProductPageController::class, 'store'])->name('products.store');

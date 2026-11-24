@@ -11,11 +11,13 @@ class Product extends Model
     use BelongsToCompany, HasUlids;
 
     protected $fillable = [
-        'company_id', 'category_id', 'name', 'sku', 'unit_price', 'attributes', 'is_active',
+        'company_id', 'category_id', 'name', 'sku', 'unit', 'unit_price', 'purchase_price',
+        'location', 'supplier_contact_id', 'attributes', 'is_active',
     ];
 
     protected $casts = [
         'unit_price' => 'decimal:2',
+        'purchase_price' => 'decimal:2',
         'attributes' => 'array',
         'is_active' => 'boolean',
     ];
@@ -23,6 +25,11 @@ class Product extends Model
     public function category()
     {
         return $this->belongsTo(ProductCategory::class);
+    }
+
+    public function supplier()
+    {
+        return $this->belongsTo(Contact::class, 'supplier_contact_id');
     }
 
     public function orderItems()
@@ -33,5 +40,10 @@ class Product extends Model
     public function pharmacyBatches()
     {
         return $this->hasMany(PharmacyBatch::class);
+    }
+
+    public function stockLots()
+    {
+        return $this->hasMany(StockLot::class);
     }
 }

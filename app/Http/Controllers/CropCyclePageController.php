@@ -20,7 +20,7 @@ use App\Models\CropCycle;
 // it (including setting status to "closed"), not removing it.
 class CropCyclePageController extends Controller
 {
-    private const ALLOWED_TYPES = ['farms', 'agric_services'];
+    private const ALLOWED_TYPES = ['farms', 'agric_services', 'rice', 'plantation'];
 
     public function index(Company $company)
     {
@@ -33,6 +33,8 @@ class CropCyclePageController extends Controller
         return view('company.crop-cycles.index', [
             'company' => $company,
             'cropCycles' => $cropCycles,
+            // Active products, for the "Add to stock" dialog.
+            'products' => \App\Models\Product::where('company_id', $company->id)->where('is_active', true)->orderBy('name')->get(['id', 'name', 'unit']),
             'menu' => config('menus.company'),
             'contextLabel' => $company->name,
         ]);

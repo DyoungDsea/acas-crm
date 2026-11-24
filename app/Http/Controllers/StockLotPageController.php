@@ -40,14 +40,14 @@ class StockLotPageController extends Controller
             ->groupBy('product_id')
             ->with('product')
             ->get()
-            ->sortBy(fn($row) => $row->product->name ?? '')
+            ->sortBy(fn ($row) => $row->product->name ?? '')
             ->values();
 
         return view('company.stock-lots.index', [
             'company' => $company,
             'lots' => $lots,
             'totals' => $totals,
-            'products' => Product::where('company_id', $company->id)->where('is_active', true)->orderBy('name')->get(['id', 'name']),
+            'products' => Product::where('company_id', $company->id)->where('is_active', true)->orderBy('name')->get(['id', 'name', 'unit']),
             'vendors' => Contact::where('company_id', $company->id)->where('type', 'vendor')->orderBy('name')->get(['id', 'name']),
             'menu' => config('menus.company'),
             'contextLabel' => $company->name,
@@ -71,7 +71,7 @@ class StockLotPageController extends Controller
         ]);
 
         return redirect()->route('company.stock-lots.index', ['company' => $company->slug])
-            ->with('status', "{$lot->quantity_received} × {$lot->product->name} added to stock.");
+            ->with('status', rtrim(rtrim(number_format((float) $lot->quantity_received, 2, '.', ''), '0'), '.')." × {$lot->product->name} added to stock.");
     }
 
     public function update(StoreStockLotRequest $request, Company $company, StockLot $stock_lot)
@@ -85,12 +85,12 @@ class StockLotPageController extends Controller
         // How many have already been sold out of this lot. This is
         // always received - remaining, because remaining only moves
         // through order drawdown or through this very method.
-        $sold = $stock_lot->quantity_received - $stock_lot->quantity_remaining;
-        $newReceived = (int) $data['quantity_received'];
+        $sold = round((float) $stock_lot->quantity_received - (float) $stock_lot->quantity_remaining, 2);
+        $newReceived = round((float) $data['quantity_received'], 2);
 
         if ($newReceived < $sold) {
             throw ValidationException::withMessages([
-                'quantity_received' => "{$sold} from this lot have already been sold — quantity received can't be lower than that.",
+                'quantity_received' => rtrim(rtrim(number_format($sold, 2, '.', ''), '0'), '.')." from this lot have already been sold — quantity received can't be lower than that.",
             ]);
         }
 
@@ -106,12 +106,12 @@ class StockLotPageController extends Controller
         // Correcting the received count moves what's left by the
         // same amount, so "received 50, actually 45" fixes the
         // remaining figure too instead of leaving it stale.
-        $remaining = $newReceived - $sold;
+        $remaining = round($newReceived - $sold, 2);
 
         $status = $data['status'];
-        if ($remaining === 0) {
+        if ($remaining <= 0) {
             $status = 'depleted';
-        } elseif ($stock_lot->quantity_remaining === 0 && $status === 'depleted') {
+        } elseif ((float) $stock_lot->quantity_remaining <= 0 && $status === 'depleted') {
             // Topping up a lot that had run out — it's sellable
             // again, so reactivate it rather than leaving stock
             // invisible behind a stale "depleted" status.
@@ -125,6 +125,7 @@ class StockLotPageController extends Controller
             'received_at' => $data['received_at'],
             'quantity_received' => $newReceived,
             'quantity_remaining' => $remaining,
+            'unit_cost' => $data['unit_cost'] ?? null,
             'status' => $status,
         ]);
 

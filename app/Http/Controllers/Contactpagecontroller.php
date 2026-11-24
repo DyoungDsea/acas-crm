@@ -5,19 +5,12 @@ namespace App\Http\Controllers;
 use App\Http\Requests\StoreContactRequest;
 use App\Models\Company;
 use App\Models\Contact;
+use App\Models\Order;
 use App\Models\User;
 use Illuminate\Http\Request;
 
-// A super admin browsing into a company must only see THIS company's
-// contacts — CompanyScope intentionally skips its own filter for
-// super admins (correct for cross-company views like the group
-// dashboard, wrong here), so every query below explicitly filters by
-// the $company bound from the URL rather than relying on the
-// automatic scope. Same reasoning for the ownership check in
-// update/destroy/restore: two independent route segments
-// ({company:slug} and {contact}) mean nothing stops someone from
-// pairing a valid contact ID with the wrong company's slug in the
-// URL unless it's checked explicitly.
+// Your working ContactPageController plus show(): the customer
+// profile page (orders, payments, outstanding balance, deliveries).
 class ContactPageController extends Controller
 {
     public function index(Request $request, Company $company)
@@ -35,6 +28,30 @@ class ContactPageController extends Controller
             'contacts' => $contacts,
             'showTrashed' => $showTrashed,
             'staff' => User::where('company_id', $company->id)->orderBy('name')->get(['id', 'name']),
+            'menu' => config('menus.company'),
+            'contextLabel' => $company->name,
+        ]);
+    }
+
+    public function show(Company $company, Contact $contact)
+    {
+        abort_unless($contact->company_id === $company->id, 404);
+
+        $orders = Order::where('company_id', $company->id)
+            ->where('contact_id', $contact->id)
+            ->with(['items', 'delivery', 'payments.receipt'])
+            ->latest()
+            ->get();
+
+        $live = $orders->where('status', '!=', 'void');
+
+        return view('company.contacts.show', [
+            'company' => $company,
+            'contact' => $contact,
+            'orders' => $orders,
+            'totalBilled' => (float) $live->sum('total_amount'),
+            'totalPaid' => (float) $live->sum(fn ($o) => $o->amountPaid()),
+            'totalOutstanding' => (float) $live->sum(fn ($o) => max(0, $o->balanceDue())),
             'menu' => config('menus.company'),
             'contextLabel' => $company->name,
         ]);
@@ -63,7 +80,7 @@ class ContactPageController extends Controller
     {
         abort_unless($contact->company_id === $company->id, 404);
 
-        $contact->delete(); // soft delete — recoverable via restore()
+        $contact->delete();
 
         return redirect()->route('company.contacts.index', ['company' => $company->slug])->with('status', "{$contact->name} deleted.");
     }

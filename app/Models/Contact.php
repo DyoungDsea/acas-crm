@@ -12,7 +12,8 @@ class Contact extends Model
     use BelongsToCompany, HasUlids, SoftDeletes;
 
     protected $fillable = [
-        'company_id', 'type', 'name', 'email', 'phone', 'address', 'notes', 'assigned_to',
+        'company_id', 'type', 'customer_type', 'name', 'contact_person', 'email', 'phone',
+        'address', 'location', 'notes', 'assigned_to',
     ];
 
     public function assignedUser()

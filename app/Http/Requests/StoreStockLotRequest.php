@@ -27,7 +27,8 @@ class StoreStockLotRequest extends FormRequest
             'product_id' => ['required', 'exists:products,id'],
             'vendor_contact_id' => ['nullable', 'exists:contacts,id'],
             'reference' => ['nullable', 'string', 'max:100'],
-            'quantity_received' => ['required', 'integer', 'min:1'],
+            'quantity_received' => ['required', 'numeric', 'min:0.01', 'max:9999999'],
+            'unit_cost' => ['nullable', 'numeric', 'min:0', 'max:999999999'],
             'received_at' => ['required', 'date'],
             'status' => $statusRules,
         ];
