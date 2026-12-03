@@ -30,6 +30,8 @@ class StoreProductRequest extends FormRequest
             'unit_price' => ['required', 'numeric', 'min:0'],
             'attributes' => ['nullable', 'array'],
             'is_active' => ['boolean'],
+            'is_service' => ['nullable', 'boolean'],
+            'service_kind' => ['nullable', Rule::in(['one_off', 'recurring', 'contract'])],
         ];
     }
 

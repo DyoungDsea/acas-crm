@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Models\Concerns\Audited;
 use App\Models\Concerns\BelongsToCompany;
 use Illuminate\Database\Eloquent\Concerns\HasUlids;
 use Illuminate\Database\Eloquent\SoftDeletes;
@@ -9,11 +10,12 @@ use Illuminate\Database\Eloquent\Model;
 
 class Contact extends Model
 {
-    use BelongsToCompany, HasUlids, SoftDeletes;
+    use Audited, BelongsToCompany, HasUlids, SoftDeletes;
 
     protected $fillable = [
         'company_id', 'type', 'customer_type', 'name', 'contact_person', 'email', 'phone',
         'address', 'location', 'notes', 'assigned_to',
+        'lead_source', 'customer_category', 'preferred_contact',
     ];
 
     public function assignedUser()

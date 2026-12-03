@@ -31,10 +31,15 @@ class CompanySettingsPageController extends Controller
         $company->update($request->safe()->only(['phone', 'email', 'address']));
 
         $company->paymentSetting->update(
-            $request->safe()->only(['allow_partial_payments', 'require_full_payment', 'minimum_partial_percent'])
+            $request->safe()->only(['allow_partial_payments', 'require_full_payment', 'minimum_partial_percent', 'default_due_days', 'vat_rate', 'discount_limit_percent'])
         );
 
-        $letterhead = ['receipt_note' => $request->validated('receipt_note')];
+        $letterhead = [
+            'receipt_note' => $request->validated('receipt_note'),
+            // Terms and conditions printed on invoices. The wording is
+            // supplied by ACAS; paste it here, one block of text.
+            'invoice_terms' => $request->validated('invoice_terms'),
+        ];
         foreach (['header', 'footer'] as $slot) {
             $column = "receipt_{$slot}_path";
 

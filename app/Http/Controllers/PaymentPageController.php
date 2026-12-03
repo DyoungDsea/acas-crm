@@ -71,16 +71,17 @@ class PaymentPageController extends Controller
         $settings = $company->paymentSetting;
         $amount = $request->validated('amount');
         $balance = $order->balanceDue();
+        $scheduled = $order->instalments()->exists();
 
         if ($amount > $balance) {
             throw ValidationException::withMessages(['amount' => 'Amount exceeds the remaining balance of ' . number_format($balance, 2) . '.']);
         }
 
-        if ($settings->require_full_payment && $amount < $balance) {
+        if (! $scheduled && $settings->require_full_payment && $amount < $balance) {
             throw ValidationException::withMessages(['amount' => 'This company requires payment in full.']);
         }
 
-        if (! $settings->require_full_payment && $settings->allow_partial_payments && $settings->minimum_partial_percent) {
+        if (! $scheduled && ! $settings->require_full_payment && $settings->allow_partial_payments && $settings->minimum_partial_percent) {
             $minimum = $order->total_amount * ($settings->minimum_partial_percent / 100);
 
             if ($amount < $minimum && $amount < $balance) {

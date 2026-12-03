@@ -2,13 +2,14 @@
 
 namespace App\Models;
 
+use App\Models\Concerns\Audited;
 use App\Models\Concerns\BelongsToCompany;
 use Illuminate\Database\Eloquent\Concerns\HasUlids;
 use Illuminate\Database\Eloquent\Model;
 
 class StockLot extends Model
 {
-    use BelongsToCompany, HasUlids;
+    use Audited, BelongsToCompany, HasUlids;
 
     protected $fillable = [
         'company_id', 'product_id', 'vendor_contact_id', 'crop_cycle_id', 'livestock_batch_id', 'reference',

@@ -87,7 +87,8 @@
                 */
                 function acasFilterMenuForCompany(
                 array $items,
-                ?string $companyType
+                ?string $companyType,
+                $user = null
                 ): array {
 
                 $filtered = [];
@@ -106,6 +107,22 @@
                 }
 
                 /*
+                * Cosmetic permission rules from config/menus.php:
+                * 'adminOnly' => super admin or company_admin only,
+                * 'can'       => needs that permission.
+                * (Routes enforce the same rules; this just hides links.)
+                */
+                if ($user) {
+                    $isAdmin = $user->is_super_admin || $user->hasRole('company_admin');
+                    if (!empty($item['adminOnly']) && !$isAdmin) {
+                        continue;
+                    }
+                    if (!empty($item['can']) && !$user->can($item['can'])) {
+                        continue;
+                    }
+                }
+
+                /*
                 * Recursively filter children.
                 */
                 if (!empty($item['children'])) {
@@ -113,7 +130,8 @@
                 $item['children'] =
                 acasFilterMenuForCompany(
                 $item['children'],
-                $companyType
+                $companyType,
+                $user
                 );
 
                 /*
@@ -154,7 +172,8 @@
                 $effectiveMenu =
                 acasFilterMenuForCompany(
                 $effectiveMenu,
-                $company->type
+                $company->type,
+                auth()->user()
                 );
                 }
 

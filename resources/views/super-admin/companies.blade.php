@@ -66,7 +66,7 @@ $editingId = old('company_id');
                         <td class="text-end no-export">
                             <div class="d-inline-flex gap-1">
                                 @php
-                                $companyPayload = $row->only(["id", "name", "slug", "type", "phone", "email", "address"]);
+                                $companyPayload = $row->only(["id", "name", "slug", "type", "parent_id", "phone", "email", "address"]);
                                 @endphp
                                 <button type="button"
                                     class="btn btn-sm btn-outline-secondary btn-edit-company"
@@ -140,12 +140,24 @@ $editingId = old('company_id');
                         <label for="companyType" class="form-label">Type</label>
                         <select class="form-select @error('type') is-invalid @enderror" id="companyType" name="type">
                             <option value="">&mdash; Select &mdash;</option>
-                            @foreach (['farms' => 'Farms', 'properties' => 'Properties', 'pharmacy' => 'Pharmacy', 'trading' => 'Trading', 'energy' => 'Energy', 'automotive' => 'Automotive', 'agric_services' => 'Agric Services','hotel' => 'Hotel', 'hair_vendor'=>'Hair Vendor'] as $value => $label)
+                            @foreach (['farms' => 'Farms', 'properties' => 'Properties', 'pharmacy' => 'Pharmacy', 'trading' => 'Trading', 'energy' => 'Energy', 'automotive' => 'Automotive', 'agric_services' => 'Agric Services','hotel' => 'Hotel', 'hair_vendor'=>'Hair Vendor', 'rice' => 'Farm unit: Rice', 'poultry' => 'Farm unit: Poultry', 'fishing' => 'Farm unit: Fishing', 'plantation' => 'Farm unit: Plantation'] as $value => $label)
                             <option value="{{ $value }}" @selected(old('type')===$value)>{{ $label }}</option>
                             @endforeach
                         </select>
                         <div class="form-text">Also determines the sidebar color once staff log in — a type outside this list falls back to the default green.</div>
                         @error('type')<div class="invalid-feedback">{{ $message }}</div>@enderror
+                    </div>
+
+                    <div class="mb-3">
+                        <label for="companyParent" class="form-label">Parent company <span class="text-muted">(optional)</span></label>
+                        <select class="form-select @error('parent_id') is-invalid @enderror" id="companyParent" name="parent_id">
+                            <option value="">&mdash; None (stand-alone company) &mdash;</option>
+                            @foreach ($companies as $parentOption)
+                            <option value="{{ $parentOption->id }}" @selected(old('parent_id')===$parentOption->id)>{{ $parentOption->name }}</option>
+                            @endforeach
+                        </select>
+                        <div class="form-text">For the Farms units (Rice, Poultry, Fishing, Plantation) choose ACAS Farms Limited. They then appear on its Group units page.</div>
+                        @error('parent_id')<div class="invalid-feedback">{{ $message }}</div>@enderror
                     </div>
 
                     <div class="row">
@@ -284,6 +296,7 @@ $editingId = old('company_id');
             $('#companyName').val(company.name);
             $('#companySlug').val(company.slug);
             $('#companyType').val(company.type || '');
+            $('#companyParent').val(company.parent_id || '');
             $('#companyPhone').val(company.phone);
             $('#companyEmail').val(company.email);
             $('#companyAddress').val(company.address);

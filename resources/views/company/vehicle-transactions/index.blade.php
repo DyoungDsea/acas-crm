@@ -159,7 +159,7 @@ $hasAvailableVehicle = $vehicleOptions->contains(fn ($v) => $v['status'] === 'av
                                 data-rental="{{ $vehicleOption['is_rental'] ? '1' : '0' }}"
                                 @selected(old('vehicle_product_id')===$vehicleOption['id'])
                                 @if ($vehicleOption['status'] !=='available' && ! $editingId) disabled @endif>
-                                {{ $vehicleOption['label'] }} ({{ $vehicleOption['is_rental'] ? 'for rent' : 'for sale' }}) — {{ number_format($vehicleOption['price'], 2) }}
+                                {{ $vehicleOption['label'] }} ({{ $vehicleOption['is_rental'] ? 'for rent' : 'for sale' }}) — {{ formatNaira($vehicleOption['price'], 2) }}
                                 @if ($vehicleOption['status'] !== 'available') ({{ ucfirst($vehicleOption['status']) }}) @endif
                             </option>
                             @endforeach

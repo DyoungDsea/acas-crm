@@ -31,8 +31,17 @@ class Delivery extends Model
     ];
 
     protected $fillable = [
-        'company_id', 'order_id', 'method', 'status', 'address', 'location', 'delivery_date',
-        'carrier', 'proof_path', 'notes', 'updated_by',
+        'company_id',
+        'order_id',
+        'method',
+        'status',
+        'address',
+        'location',
+        'delivery_date',
+        'carrier',
+        'proof_path',
+        'notes',
+        'updated_by',
     ];
 
     protected $casts = [

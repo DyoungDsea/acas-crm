@@ -5,8 +5,11 @@ namespace App\Http\Controllers;
 use App\Http\Requests\StoreContactRequest;
 use App\Models\Company;
 use App\Models\Contact;
+use App\Models\Document;
 use App\Models\Order;
 use App\Models\User;
+use App\Support\Access;
+use App\Support\CustomerTimeline;
 use Illuminate\Http\Request;
 
 // Your working ContactPageController plus show(): the customer
@@ -19,6 +22,7 @@ class ContactPageController extends Controller
 
         $contacts = ($showTrashed ? Contact::onlyTrashed() : Contact::query())
             ->where('company_id', $company->id)
+            ->when(Access::ownOnly(), fn ($q) => $q->where('assigned_to', auth()->id()))
             ->with('assignedUser')
             ->orderBy('name')
             ->get();
@@ -36,6 +40,7 @@ class ContactPageController extends Controller
     public function show(Company $company, Contact $contact)
     {
         abort_unless($contact->company_id === $company->id, 404);
+        abort_if(Access::ownOnly() && $contact->assigned_to !== auth()->id(), 404);
 
         $orders = Order::where('company_id', $company->id)
             ->where('contact_id', $contact->id)
@@ -52,6 +57,10 @@ class ContactPageController extends Controller
             'totalBilled' => (float) $live->sum('total_amount'),
             'totalPaid' => (float) $live->sum(fn ($o) => $o->amountPaid()),
             'totalOutstanding' => (float) $live->sum(fn ($o) => max(0, $o->balanceDue())),
+            'timeline' => CustomerTimeline::for($contact),
+            'documents' => Document::where('documentable_type', Contact::class)->where('documentable_id', $contact->id)->with('uploader')->latest()->get(),
+            'docCategories' => Document::CATEGORIES,
+            'activityTypes' => LeadPageController::ACTIVITY_TYPES,
             'menu' => config('menus.company'),
             'contextLabel' => $company->name,
         ]);
@@ -62,6 +71,8 @@ class ContactPageController extends Controller
         $contact = Contact::create([
             ...$request->validated(),
             'company_id' => $company->id,
+            // a limited role's own customers stay theirs
+            ...(Access::ownOnly() ? ['assigned_to' => auth()->id()] : []),
         ]);
 
         return redirect()->route('company.contacts.index', ['company' => $company->slug])->with('status', "{$contact->name} added.");

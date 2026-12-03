@@ -140,6 +140,40 @@
         </div>
     </div>
 
+    <div class="card border-0 shadow-sm mb-4">
+        <div class="card-header bg-transparent fw-semibold">Invoices</div>
+        <div class="card-body">
+            <div class="mb-3">
+                <label for="defaultDueDays" class="form-label">Default payment due (days after order)</label>
+                <input type="number" min="1" max="365" class="form-control @error('default_due_days') is-invalid @enderror"
+                    id="defaultDueDays" name="default_due_days" style="max-width: 160px;"
+                    value="{{ old('default_due_days', $settings->default_due_days) }}">
+                <div class="form-text">Used when an order is saved without a due date. Leave blank for no default.</div>
+                @error('default_due_days')<div class="invalid-feedback">{{ $message }}</div>@enderror
+            </div>
+            <div class="row">
+                <div class="col-md-6 mb-3">
+                    <label for="vatRate" class="form-label">Default VAT rate (%)</label>
+                    <input type="number" min="0" max="100" step="0.01" class="form-control" id="vatRate" name="vat_rate"
+                        value="{{ old('vat_rate', $settings->vat_rate ?? 7.5) }}">
+                    <div class="form-text">Offered on new quotations. Each line can be marked not taxable (e.g. land and building sales).</div>
+                </div>
+                <div class="col-md-6 mb-3">
+                    <label for="discountLimit" class="form-label">Discount allowed without approval (%)</label>
+                    <input type="number" min="0" max="100" step="0.01" class="form-control" id="discountLimit" name="discount_limit_percent"
+                        value="{{ old('discount_limit_percent', $settings->discount_limit_percent ?? 0) }}">
+                    <div class="form-text">0 = every discount needs management approval.</div>
+                </div>
+            </div>
+            <div class="mb-0">
+                <label for="invoiceTerms" class="form-label">Terms and conditions</label>
+                <textarea class="form-control @error('invoice_terms') is-invalid @enderror" id="invoiceTerms" name="invoice_terms"
+                    rows="6" maxlength="5000" placeholder="Paste the ACAS-supplied wording here.">{{ old('invoice_terms', $company->invoice_terms) }}</textarea>
+                @error('invoice_terms')<div class="invalid-feedback">{{ $message }}</div>@enderror
+            </div>
+        </div>
+    </div>
+
     <button type="submit" class="btn btn-primary">Save settings</button>
 </form>
 @endsection

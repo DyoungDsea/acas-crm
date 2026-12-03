@@ -10,6 +10,7 @@ class Company extends Model
     use HasUlids;
 
     protected $fillable = [
+        'parent_id',
         'name',
         'slug',
         'type',
@@ -20,7 +21,8 @@ class Company extends Model
         'is_active',
         'receipt_header_path',
         'receipt_footer_path',
-        'receipt_note'
+        'receipt_note',
+        'invoice_terms',
     ];
 
     protected $casts = [
@@ -36,16 +38,39 @@ class Company extends Model
         'automotive',
         'agric_services',
     ];
+
     /**
-     * Company types that track sellable stock quantities (StockLot). Orders
-     * for these draw stock down and refuse to go through when there isn't
-     * enough.
+     * Company types whose sales draw down StockLot rows (FIFO) and refuse
+     * an order when there isn't enough. Pharmacy is handled separately
+     * (batches with expiry).
      */
-    public const STOCK_TRACKED_TYPES = ['hair_vendor'];
+    public const STOCK_TRACKED_TYPES = ['hair_vendor', 'energy', 'trading', 'rice', 'poultry', 'fishing', 'plantation'];
+
+    /**
+     * The ACAS Farms business units. Each is a company of its own,
+     * placed under the ACAS Farms LTD parent company.
+     */
+    public const FARM_UNIT_TYPES = ['rice', 'poultry', 'fishing', 'plantation'];
 
     public function tracksStock(): bool
     {
-        return $this->type === 'pharmacy' || in_array($this->type, self::STOCK_TRACKED_TYPES, true);
+        return in_array($this->type, self::STOCK_TRACKED_TYPES, true);
+    }
+
+    public function parent()
+    {
+        return $this->belongsTo(Company::class, 'parent_id');
+    }
+
+    public function children()
+    {
+        return $this->hasMany(Company::class, 'parent_id');
+    }
+
+    // True when other companies sit under this one (a group parent).
+    public function isGroup(): bool
+    {
+        return $this->children()->exists();
     }
 
     public function paymentSetting()
@@ -81,6 +106,11 @@ class Company extends Model
     public function orders()
     {
         return $this->hasMany(Order::class);
+    }
+
+    public function deliveries()
+    {
+        return $this->hasMany(Delivery::class);
     }
 
     public function properties()
@@ -129,6 +159,11 @@ class Company extends Model
      */
     public function themeKey(): string
     {
+        // the farm units (rice, poultry, fishing, plantation) share the Farms look
+        if (in_array($this->type, self::FARM_UNIT_TYPES, true)) {
+            return 'farms';
+        }
+
         return $this->type ?: $this->slug;
     }
 }

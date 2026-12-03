@@ -21,7 +21,11 @@
 // would 403 — the actual enforcement is the 'company_admin'
 // middleware on those routes (see routes/web.php), not this file.
 //
-// Filtering for both happens in layouts/app.blade.php via
+// 'can' => 'permission.name' hides an item from anyone who lacks that
+// permission (see the S3 seeder). Like adminOnly it is cosmetic; the real
+// enforcement is the can: middleware on each route in routes/web.php.
+//
+// Filtering for all of them happens in layouts/app.blade.php via
 // acasFilterMenuForCompany() — this file stays pure data.
 //
 // IMPORTANT: only put routes here that every viewer of this menu is
@@ -51,21 +55,22 @@ return [
 
     'company' => [
         ['label' => 'Dashboard', 'icon' => 'bi-speedometer2', 'route' => 'company.dashboard'],
-        ['label' => 'Contacts', 'icon' => 'bi-people', 'route' => 'company.contacts.index'],
+        ['label' => 'Contacts', 'icon' => 'bi-people', 'route' => 'company.contacts.index', 'can' => 'contacts.view'],
         [
             'label' => 'Sales',
             'icon' => 'bi-cash-stack',
             'route' => null,
             'children' => [
-                ['label' => 'Pipelines', 'route' => 'company.pipelines.index', 'types' => \App\Models\Company::PIPELINE_ENABLED_TYPES],
-                ['label' => 'Deals', 'route' => 'company.deals.index', 'types' => \App\Models\Company::PIPELINE_ENABLED_TYPES],
+                ['label' => 'Pipelines', 'route' => 'company.pipelines.index', 'types' => \App\Models\Company::PIPELINE_ENABLED_TYPES, 'can' => 'deals.view'],
+                ['label' => 'Deals', 'route' => 'company.deals.index', 'types' => \App\Models\Company::PIPELINE_ENABLED_TYPES, 'can' => 'deals.view'],
                 [
                     'label' => 'Orders',
                     'route' => null,
                     'children' => [
-                        ['label' => 'All orders', 'route' => 'company.orders.index', 'excludeTypes' => ['automotive', 'hotel']],
-                        ['label' => 'Payments',   'route' => 'company.payments.index', 'excludeTypes' => ['automotive', 'hotel']],
-                        ['label' => 'Receipts',   'route' => 'company.receipts.index', 'excludeTypes' => ['automotive', 'hotel']],
+                        ['label' => 'All orders', 'route' => 'company.orders.index', 'excludeTypes' => ['automotive', 'hotel'], 'can' => 'orders.view'],
+                        ['label' => 'Payments',   'route' => 'company.payments.index', 'excludeTypes' => ['automotive', 'hotel'], 'can' => 'payments.view'],
+                        ['label' => 'Receipts',   'route' => 'company.receipts.index', 'excludeTypes' => ['automotive', 'hotel'], 'can' => 'payments.view'],
+                        ['label' => 'Deliveries', 'route' => 'company.deliveries.index', 'excludeTypes' => ['automotive', 'hotel'], 'can' => 'deliveries.manage'],
                     ],
                 ],
             ],
@@ -80,6 +85,34 @@ return [
                 ['label' => 'Categories', 'route' => 'company.product-categories.index'],
             ],
         ],
+        ['label' => 'Expenses', 'icon' => 'bi-wallet2', 'route' => 'company.expenses.index', 'can' => 'expenses.view'],
+        ['label' => 'Quotations', 'icon' => 'bi-file-earmark-text', 'route' => 'company.quotations.index', 'can' => 'quotations.view'],
+        ['label' => 'Leads & follow-ups', 'icon' => 'bi-telephone-inbound', 'route' => 'company.leads.index', 'can' => 'deals.view'],
+        ['label' => 'Instalments', 'icon' => 'bi-calendar2-check', 'route' => 'company.instalments.index', 'types' => ['properties', 'energy', 'trading'], 'can' => 'instalments.view'],
+        ['label' => 'Sourcing requests', 'icon' => 'bi-search', 'route' => 'company.sourcing.index', 'types' => ['trading'], 'can' => 'procurement.view'],
+        ['label' => 'Purchase orders', 'icon' => 'bi-bag-check', 'route' => 'company.purchase-orders.index', 'types' => ['trading'], 'can' => 'procurement.view'],
+        ['label' => 'Shipments', 'icon' => 'bi-truck-flatbed', 'route' => 'company.shipments.index', 'types' => ['trading'], 'can' => 'procurement.view'],
+        ['label' => 'Exchange rates', 'icon' => 'bi-currency-exchange', 'route' => 'company.fx.index', 'types' => ['trading'], 'can' => 'procurement.view'],
+        ['label' => 'Helion dashboard', 'icon' => 'bi-speedometer', 'route' => 'company.helion.dashboard', 'types' => ['energy'], 'can' => 'stock.view'],
+        ['label' => 'Service jobs', 'icon' => 'bi-tools', 'route' => 'company.service.index', 'types' => ['pharmacy', 'agric_services', 'automotive', 'energy'], 'can' => 'service.view'],
+        ['label' => 'Ticket targets', 'icon' => 'bi-stopwatch', 'route' => 'company.service.targets', 'types' => ['pharmacy', 'agric_services', 'automotive', 'energy'], 'can' => 'service.manage'],
+        ['label' => 'Service contracts', 'icon' => 'bi-arrow-repeat', 'route' => 'company.pharma.contracts.index', 'types' => ['pharmacy', 'agric_services', 'energy', 'automotive'], 'can' => 'contracts.view'],
+        ['label' => 'Outreach', 'icon' => 'bi-people', 'route' => 'company.pharma.outreach.index', 'types' => ['pharmacy', 'agric_services'], 'can' => 'outreach.view'],
+        ['label' => 'Documents', 'icon' => 'bi-folder2-open', 'route' => 'company.documents.index', 'can' => 'documents.view'],
+        [
+            'label' => 'Reports',
+            'icon' => 'bi-graph-up',
+            'route' => null,
+            'can' => 'reports.view',
+            'children' => [
+                ['label' => 'Sales & profit', 'route' => 'company.reports.index'],
+                ['label' => 'Leads', 'route' => 'company.reports.leads'],
+                ['label' => 'Staff performance', 'route' => 'company.reports.staff'],
+                ['label' => 'Receivables', 'route' => 'company.reports.receivables'],
+                ['label' => 'Service', 'route' => 'company.reports.service', 'types' => ['pharmacy', 'agric_services', 'automotive', 'energy']],
+            ],
+        ],
+        ['label' => 'Group units', 'icon' => 'bi-diagram-3', 'route' => 'company.group.index', 'adminOnly' => true, 'types' => ['farms']],
         [
             'label' => 'Operations',
             'icon' => 'bi-diagram-3',
@@ -87,31 +120,40 @@ return [
             'children' => [
                 ['label' => 'Properties', 'route' => 'company.properties.index', 'types' => ['properties']],
                 ['label' => 'Leases', 'route' => 'company.leases.index', 'types' => ['properties']],
+                // ACAS Homes (type properties) — S-Homes build
+                ['label' => 'Sales inventory', 'route' => 'company.homes.units.index', 'types' => ['properties'], 'can' => 'homes.view'],
+                ['label' => 'Unit reservations', 'route' => 'company.homes.reservations.index', 'types' => ['properties'], 'can' => 'homes.view'],
+                ['label' => 'Joint ventures', 'route' => 'company.homes.jv.index', 'types' => ['properties'], 'can' => 'homes.view'],
+                ['label' => 'Agent commissions', 'route' => 'company.homes.commissions.index', 'types' => ['properties'], 'can' => 'commissions.view'],
                 // ['label' => 'Vehicles & bookings', 'route' => 'company.vehicles.index', 'types' => ['automotive']],
-                ['label' => 'Stock', 'route' => 'company.stock-lots.index', 'types' => \App\Models\Company::STOCK_TRACKED_TYPES],
+                ['label' => 'Stock', 'route' => 'company.stock-lots.index', 'types' => \App\Models\Company::STOCK_TRACKED_TYPES, 'can' => 'stock.view'],
                 ['label' => 'Vehicle listings', 'route' => 'company.vehicle-listings.index', 'types' => ['automotive']],
                 ['label' => 'Sales & rentals', 'route' => 'company.vehicle-transactions.index', 'types' => ['automotive']],
 
                 ['label' => 'Payments', 'route' => 'company.payments.index', 'types' => ['automotive', 'hotel']],
                 ['label' => 'Receipts', 'route' => 'company.receipts.index', 'types' => ['automotive', 'hotel']],
 
-                ['label' => 'Pharmacy stock', 'route' => 'company.pharmacy-batches.index', 'types' => ['pharmacy']],
-                ['label' => 'Crop cycles', 'route' => 'company.crop-cycles.index', 'types' => ['farms', 'agric_services']],
-                ['label' => 'Livestock', 'route' => 'company.livestock-batches.index', 'types' => ['farms', 'agric_services']],
+                ['label' => 'Pharmacy stock', 'route' => 'company.pharmacy-batches.index', 'types' => ['pharmacy'], 'can' => 'stock.view'],
+                ['label' => 'Crop cycles', 'route' => 'company.crop-cycles.index', 'types' => array_merge(['farms', 'agric_services'], \App\Models\Company::FARM_UNIT_TYPES)],
+                ['label' => 'Livestock', 'route' => 'company.livestock-batches.index', 'types' => array_merge(['farms', 'agric_services'], \App\Models\Company::FARM_UNIT_TYPES)],
                 ['label' => 'Solar projects', 'route' => 'company.solar-projects.index', 'types' => ['energy']],
-                ['label' => 'Engagements', 'route' => 'company.engagements.index', 'types' => ['agric_services', 'farms']],
+                ['label' => 'Engagements', 'route' => 'company.engagements.index', 'types' => array_merge(['agric_services', 'farms'], \App\Models\Company::FARM_UNIT_TYPES)],
                 ['label' => 'Rooms',        'route' => 'company.hotel-rooms.index',  'types' => ['hotel']],
                 ['label' => 'Reservations', 'route' => 'company.reservations.index', 'types' => ['hotel']],
+                // Helion Dynamics (type energy). Needs the Helion routes enabled in routes/web.php.
+                ['label' => 'Serial units & warranty', 'route' => 'company.helion.units.index', 'types' => ['energy'], 'can' => 'stock.view'],
+                ['label' => 'Product details', 'route' => 'company.helion.products.index', 'types' => ['energy'], 'can' => 'products.manage'],
             ],
         ],
         [
             'label' => 'Team',
             'icon' => 'bi-person-badge',
             'route' => null,
-            'adminOnly' => true,
             'children' => [
-                ['label' => 'Staff', 'route' => 'company.staff.index'],
-                ['label' => 'Company settings', 'route' => 'company.settings.edit'],
+                ['label' => 'Staff', 'route' => 'company.staff.index', 'adminOnly' => true],
+                ['label' => 'Staff roles', 'route' => 'company.staff-roles.index', 'can' => 'users.manage'],
+                ['label' => 'Audit trail', 'route' => 'company.audit.index', 'can' => 'audit.view'],
+                ['label' => 'Company settings', 'route' => 'company.settings.edit', 'adminOnly' => true],
             ],
         ],
     ],

@@ -27,6 +27,10 @@ class UpdateCompanySettingsPageRequest extends FormRequest
             'remove_receipt_header' => ['nullable', 'boolean'],
             'remove_receipt_footer' => ['nullable', 'boolean'],
             'receipt_note' => ['nullable', 'string', 'max:500'],
+            'invoice_terms' => ['nullable', 'string', 'max:5000'],
+            'default_due_days' => ['nullable', 'integer', 'min:1', 'max:365'],
+            'vat_rate' => ['nullable', 'numeric', 'min:0', 'max:100'],
+            'discount_limit_percent' => ['nullable', 'numeric', 'min:0', 'max:100'],
         ];
     }
 }

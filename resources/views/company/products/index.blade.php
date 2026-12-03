@@ -64,6 +64,8 @@ $editingId = old('product_id');
                             'name' => $row->name,
                             'sku' => $row->sku,
                             'unit_price' => $row->unit_price,
+                            'is_service' => (bool) $row->is_service,
+                            'service_kind' => $row->service_kind,
                             ];
                             @endphp
                             <button type="button"
@@ -162,6 +164,24 @@ $editingId = old('product_id');
                             <input type="number" step="0.01" min="0" class="form-control @error('unit_price') is-invalid @enderror"
                                 id="productUnitPrice" name="unit_price" value="{{ old('unit_price') }}" required>
                             @error('unit_price')<div class="invalid-feedback">{{ $message }}</div>@enderror
+                        </div>
+                    </div>
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <div class="form-check mt-4">
+                                <input type="hidden" name="is_service" value="0">
+                                <input class="form-check-input" type="checkbox" name="is_service" value="1" id="productIsService" @checked(old('is_service'))>
+                                <label class="form-check-label" for="productIsService">This is a service (no stock)</label>
+                            </div>
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label for="productServiceKind" class="form-label">Service type</label>
+                            <select class="form-select" id="productServiceKind" name="service_kind">
+                                <option value="">—</option>
+                                <option value="one_off" @selected(old('service_kind') === 'one_off')>One-off</option>
+                                <option value="recurring" @selected(old('service_kind') === 'recurring')>Recurring</option>
+                                <option value="contract" @selected(old('service_kind') === 'contract')>Contract</option>
+                            </select>
                         </div>
                     </div>
                 </div>
@@ -301,6 +321,8 @@ $editingId = old('product_id');
             $('#productName').val(product.name);
             $('#productSku').val(product.sku);
             $('#productUnitPrice').val(product.unit_price);
+            $('#productIsService').prop('checked', !!product.is_service);
+            $('#productServiceKind').val(product.service_kind || '');
             $('#productModalTitle').text('Edit ' + product.name);
             modal.show();
         }

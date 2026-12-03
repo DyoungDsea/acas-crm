@@ -22,20 +22,45 @@ class DocumentNumber
         return self::next('orders', 'order_number', $companyName);
     }
 
+    public static function quotation(string $companyName): string
+    {
+        return self::next('quotations', 'quotation_number', $companyName, 'QT');
+    }
+
+    public static function serviceJob(string $companyName): string
+    {
+        return self::next('service_jobs', 'job_number', $companyName, 'SJ');
+    }
+
+    public static function purchaseOrder(string $companyName): string
+    {
+        return self::next('purchase_orders', 'po_number', $companyName, 'PO');
+    }
+
+    public static function sourcingRequest(string $companyName): string
+    {
+        return self::next('sourcing_requests', 'request_number', $companyName, 'SR');
+    }
+
+    public static function shipment(string $companyName): string
+    {
+        return self::next('shipments', 'reference', $companyName, 'SH');
+    }
+
     public static function receipt(string $companyName): string
     {
         return self::next('receipts', 'receipt_number', $companyName);
     }
 
-    private static function next(string $table, string $column, string $companyName): string
+    private static function next(string $table, string $column, string $companyName, string $tag = ''): string
     {
-        $prefix = strtoupper(Str::substr(Str::slug($companyName), 0, 3));
+        $prefix = strtoupper(Str::substr(Str::slug($companyName), 0, 3)).($tag ? "-{$tag}" : '');
         $year = now()->year;
         $stem = "{$prefix}-{$year}-";
 
-        $max = DB::table($table)->where($column, 'like', $stem . '%')->max($column);
+        $max = DB::table($table)->where($column, 'like', $stem.'%')->max($column);
         $last = $max ? (int) substr($max, -6) : 0;
 
-        return $stem . str_pad((string) ($last + 1), 6, '0', STR_PAD_LEFT);
+        return $stem.str_pad((string) ($last + 1), 6, '0', STR_PAD_LEFT);
     }
 }
