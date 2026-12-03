@@ -84,9 +84,15 @@ class Order extends Model
         return $this->payments()->whereDoesntHave('receipt', fn($q) => $q->whereNotNull('voided_at'));
     }
 
+    public function creditNotes()
+    {
+        return $this->hasMany(CreditNote::class);
+    }
+
+    // Money received, less anything handed back through a credit note.
     public function amountPaid(): float
     {
-        return (float) $this->activePayments()->sum('amount');
+        return round((float) $this->activePayments()->sum('amount') - (float) $this->creditNotes()->sum('refund_amount'), 2);
     }
 
     public function balanceDue(): float

@@ -285,7 +285,7 @@ class PurchaseOrderPageController extends Controller
 
     private function guard(Company $company): void
     {
-        abort_unless($company->type === 'trading', 404);
+        abort_unless(in_array($company->type, array_merge(['trading'], Company::FARM_UNIT_TYPES), true), 404);
     }
 
     private function find(Company $company, string $id): PurchaseOrder

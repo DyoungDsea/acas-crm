@@ -17,7 +17,7 @@ class ServiceJob extends Model
         'company_id', 'job_number', 'contact_id', 'service_category_id', 'service_status_id', 'client_site_id',
         'title', 'description', 'reference', 'location', 'priority', 'scheduled_date', 'target_date',
         'completed_at', 'completion_notes', 'is_chargeable', 'charge_amount', 'order_id', 'quotation_id',
-        'assigned_to', 'created_by',
+        'assigned_to', 'created_by', 'client_vehicle_id', 'odometer',
     ];
 
     protected $casts = [
@@ -36,6 +36,8 @@ class ServiceJob extends Model
     public function assignee() { return $this->belongsTo(User::class, 'assigned_to'); }
     public function creator() { return $this->belongsTo(User::class, 'created_by'); }
     public function order() { return $this->belongsTo(Order::class); }
+    public function vehicle() { return $this->belongsTo(ClientVehicle::class, 'client_vehicle_id'); }
+    public function lines() { return $this->hasMany(ServiceJobLine::class); }
 
     public function isClosed(): bool
     {

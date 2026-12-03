@@ -63,6 +63,14 @@ use App\Http\Controllers\ExchangeRatePageController;
 use App\Http\Controllers\SourcingRequestPageController;
 use App\Http\Controllers\PurchaseOrderPageController;
 use App\Http\Controllers\ShipmentPageController;
+use App\Http\Controllers\ClientVehiclePageController;
+use App\Http\Controllers\JobCardPageController;
+use App\Http\Controllers\FleetLeasePageController;
+use App\Http\Controllers\LogisticsTripPageController;
+use App\Http\Controllers\FarmProfilePageController;
+use App\Http\Controllers\ProcessingRunPageController;
+use App\Http\Controllers\CreditNotePageController;
+use App\Http\Controllers\ReminderPageController;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Route;
 
@@ -360,6 +368,53 @@ Route::middleware(['auth', 'active.user'])->group(function () {
         Route::get('/pharma/outreach/{programme}/export', [OutreachPageController::class, 'export'])->name('pharma.outreach.export')->middleware('can:outreach.view');
 
         // ---- Helion remainder: dashboard and ticket target times ----
+        // Reminders: late payments, follow-ups, contracts, vehicle dates, late jobs
+        Route::get('/reminders', [ReminderPageController::class, 'index'])->name('reminders.index')->middleware('can:orders.view');
+        Route::post('/reminders/orders/{order}', [ReminderPageController::class, 'log'])->name('reminders.log')->middleware('can:orders.view');
+
+        // Customer returns and credit notes
+        Route::get('/returns', [CreditNotePageController::class, 'index'])->name('returns.index')->middleware('can:orders.view');
+        Route::get('/returns/{note}', [CreditNotePageController::class, 'show'])->name('returns.show')->middleware('can:orders.view');
+        Route::get('/orders/{order}/return', [CreditNotePageController::class, 'create'])->name('returns.create')->middleware('can:returns.manage');
+        Route::post('/orders/{order}/return', [CreditNotePageController::class, 'store'])->name('returns.store')->middleware('can:returns.manage');
+
+        // ACAS Farms units: processing raw stock into finished goods
+        Route::get('/processing', [ProcessingRunPageController::class, 'index'])->name('processing.index')->middleware('can:stock.view');
+        Route::post('/processing', [ProcessingRunPageController::class, 'store'])->name('processing.store')->middleware('can:stock.manage');
+
+        // UFDB Agric Services: client farms with officer, costs and performance
+        Route::get('/farms', [FarmProfilePageController::class, 'index'])->name('farms.index')->middleware('can:farms.view');
+        Route::post('/farms', [FarmProfilePageController::class, 'store'])->name('farms.store')->middleware('can:farms.manage');
+        Route::get('/farms/{farm}', [FarmProfilePageController::class, 'show'])->name('farms.show')->middleware('can:farms.view');
+        Route::put('/farms/{farm}', [FarmProfilePageController::class, 'update'])->name('farms.update')->middleware('can:farms.manage');
+        Route::post('/farms/{farm}/costs', [FarmProfilePageController::class, 'addCost'])->name('farms.costs.store')->middleware('can:farms.manage');
+        Route::delete('/farms/{farm}/costs/{cost}', [FarmProfilePageController::class, 'deleteCost'])->name('farms.costs.destroy')->middleware('can:farms.manage');
+        Route::post('/farms/{farm}/performance', [FarmProfilePageController::class, 'addPerformance'])->name('farms.performance.store')->middleware('can:farms.manage');
+        Route::delete('/farms/{farm}/performance/{record}', [FarmProfilePageController::class, 'deletePerformance'])->name('farms.performance.destroy')->middleware('can:farms.manage');
+
+        // T & T Prime Ventures (automotive): vehicle register, job cards, leasing, logistics
+        Route::get('/fleet/vehicles', [ClientVehiclePageController::class, 'index'])->name('fleet.vehicles.index')->middleware('can:fleet.view');
+        Route::post('/fleet/vehicles', [ClientVehiclePageController::class, 'store'])->name('fleet.vehicles.store')->middleware('can:fleet.manage');
+        Route::get('/fleet/vehicles/{vehicle}', [ClientVehiclePageController::class, 'show'])->name('fleet.vehicles.show')->middleware('can:fleet.view');
+        Route::put('/fleet/vehicles/{vehicle}', [ClientVehiclePageController::class, 'update'])->name('fleet.vehicles.update')->middleware('can:fleet.manage');
+
+        Route::get('/fleet/leases', [FleetLeasePageController::class, 'index'])->name('fleet.leases.index')->middleware('can:fleet.view');
+        Route::post('/fleet/leases', [FleetLeasePageController::class, 'store'])->name('fleet.leases.store')->middleware('can:fleet.manage');
+        Route::post('/fleet/leases/{lease}/bill', [FleetLeasePageController::class, 'bill'])->name('fleet.leases.bill')->middleware('can:fleet.manage');
+        Route::post('/fleet/leases/{lease}/end', [FleetLeasePageController::class, 'end'])->name('fleet.leases.end')->middleware('can:fleet.manage');
+
+        Route::get('/jobcards', [JobCardPageController::class, 'index'])->name('jobcards.index')->middleware('can:service.view');
+        Route::get('/jobcards/{job}', [JobCardPageController::class, 'show'])->name('jobcards.show')->middleware('can:service.view');
+        Route::post('/jobcards/{job}/vehicle', [JobCardPageController::class, 'setVehicle'])->name('jobcards.vehicle')->middleware('can:service.manage');
+        Route::post('/jobcards/{job}/lines', [JobCardPageController::class, 'addLine'])->name('jobcards.lines.store')->middleware('can:service.manage');
+        Route::delete('/jobcards/{job}/lines/{line}', [JobCardPageController::class, 'removeLine'])->name('jobcards.lines.destroy')->middleware('can:service.manage');
+        Route::post('/jobcards/{job}/bill', [JobCardPageController::class, 'bill'])->name('jobcards.bill')->middleware('can:service.manage');
+
+        Route::get('/logistics/trips', [LogisticsTripPageController::class, 'index'])->name('logistics.trips.index')->middleware('can:logistics.view');
+        Route::post('/logistics/trips', [LogisticsTripPageController::class, 'store'])->name('logistics.trips.store')->middleware('can:logistics.manage');
+        Route::put('/logistics/trips/{trip}/status', [LogisticsTripPageController::class, 'status'])->name('logistics.trips.status')->middleware('can:logistics.manage');
+        Route::post('/logistics/trips/{trip}/invoice', [LogisticsTripPageController::class, 'invoice'])->name('logistics.trips.invoice')->middleware('can:logistics.manage');
+
         // Kezong trading: sourcing, purchase orders, shipments, exchange rates
         Route::get('/exchange-rates', [ExchangeRatePageController::class, 'index'])->name('fx.index')->middleware('can:procurement.view');
         Route::post('/exchange-rates', [ExchangeRatePageController::class, 'store'])->name('fx.store')->middleware('can:procurement.manage');

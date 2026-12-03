@@ -8,7 +8,9 @@ use App\Models\Deal;
 use App\Models\Order;
 use App\Models\PharmacyBatch;
 use App\Models\Payment;
+use App\Support\DashboardInsights;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Schema;
 
 // Universal widgets (contacts/deals/orders/payments) render for every
 // company type — same reasoning as OrderPageController, these
@@ -30,10 +32,7 @@ class CompanyDashboardController extends Controller
             'ordersCount' => Order::where('company_id', $company->id)->where('status', '!=', 'void')->count(),
             'totalRevenue' => Order::where('company_id', $company->id)->where('status', '!=', 'void')->sum('total_amount'),
             'outstandingBalance' => $this->outstandingBalance($company),
-            'paymentsThisMonth' => Payment::whereHas('order', fn($q) => $q->where('company_id', $company->id))
-                ->whereMonth('received_at', now()->month)
-                ->whereYear('received_at', now()->year)
-                ->sum('amount'),
+            'paymentsThisMonth' => 0, // set below from the insights (excludes voided receipts, net of refunds)
             'recentOrders' => Order::where('company_id', $company->id)
                 ->with('contact')
                 ->latest()
@@ -47,6 +46,9 @@ class CompanyDashboardController extends Controller
             'menu' => config('menus.company'),
             'contextLabel' => $company->name,
         ];
+
+        $data['insights'] = DashboardInsights::build($company);
+        $data['paymentsThisMonth'] = $data['insights']['month']['collected'];
 
         if ($company->type === 'pharmacy') {
             $data['expiringBatches'] = PharmacyBatch::where('company_id', $company->id)
@@ -73,16 +75,22 @@ class CompanyDashboardController extends Controller
         return view('dashboards.company', $data);
     }
 
-    // Order::balanceDue() runs its own query per call, so looping it
-    // over every open order would be an N+1. This does the same
-    // total_amount-minus-payments math in one query instead.
+    // What customers still owe on open orders, in a handful of queries instead of one per order.
+    // Payments whose receipt was voided do not count, and refunds paid out through credit notes
+    // are taken off what has been received (same rule as Order::amountPaid()).
     private function outstandingBalance(Company $company): float
     {
-        return (float) Order::where('orders.company_id', $company->id)
-            ->whereIn('orders.status', ['unpaid', 'partially_paid'])
-            ->leftJoin('payments', 'payments.order_id', '=', 'orders.id')
-            ->groupBy('orders.id', 'orders.total_amount')
-            ->get([DB::raw('orders.total_amount - COALESCE(SUM(payments.amount), 0) as balance')])
-            ->sum('balance');
+        $open = Order::where('company_id', $company->id)->whereIn('status', ['unpaid', 'partially_paid']);
+        $ids = (clone $open)->pluck('id');
+        if ($ids->isEmpty()) {
+            return 0.0;
+        }
+
+        $total = (float) (clone $open)->sum('total_amount');
+        $paid = (float) DB::table('payments')->leftJoin('receipts', 'receipts.payment_id', '=', 'payments.id')
+            ->whereIn('payments.order_id', $ids)->whereNull('receipts.voided_at')->sum('payments.amount');
+        $refunds = Schema::hasTable('credit_notes') ? (float) DB::table('credit_notes')->whereIn('order_id', $ids)->sum('refund_amount') : 0.0;
+
+        return max(0.0, round($total - ($paid - $refunds), 2));
     }
 }

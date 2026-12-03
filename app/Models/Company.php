@@ -29,6 +29,20 @@ class Company extends Model
         'is_active' => 'boolean',
     ];
 
+    // A new company starts with the suggested terms and conditions. The admin can edit or clear them
+    // under Company settings; wording typed at creation is never replaced.
+    protected static function booted(): void
+    {
+        static::creating(function (Company $company) {
+            if (trim((string) $company->invoice_terms) === '') {
+                $company->invoice_terms = \App\Support\DefaultTerms::invoice((string) $company->name, $company->type);
+            }
+            if (trim((string) $company->receipt_note) === '') {
+                $company->receipt_note = \App\Support\DefaultTerms::receipt((string) $company->name, $company->type);
+            }
+        });
+    }
+
 
     public const PIPELINE_ENABLED_TYPES = [
         'farms',
@@ -44,7 +58,7 @@ class Company extends Model
      * an order when there isn't enough. Pharmacy is handled separately
      * (batches with expiry).
      */
-    public const STOCK_TRACKED_TYPES = ['hair_vendor', 'energy', 'trading', 'rice', 'poultry', 'fishing', 'plantation'];
+    public const STOCK_TRACKED_TYPES = ['hair_vendor', 'energy', 'trading', 'agric_services', 'rice', 'poultry', 'fishing', 'plantation'];
 
     /**
      * The ACAS Farms business units. Each is a company of its own,

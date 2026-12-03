@@ -3,6 +3,12 @@
 @section('title', 'Company Settings')
 
 @section('content')
+@php
+    $suggestedTerms = [
+        'terms' => \App\Support\DefaultTerms::invoice((string) $company->name, $company->type),
+        'receipt' => \App\Support\DefaultTerms::receipt((string) $company->name, $company->type),
+    ];
+@endphp
 <div class="mb-4">
     <h1 class="h4 mb-1">Company Settings</h1>
     <p class="text-muted small mb-0">{{ $company->name }} — payment rules, contact details and receipt letterhead.</p>
@@ -132,7 +138,10 @@
             </div>
 
             <div class="mb-1">
-                <label for="receiptNote" class="form-label">Receipt note <span class="text-muted fw-normal">(optional)</span></label>
+                <div class="d-flex justify-content-between align-items-center">
+                    <label for="receiptNote" class="form-label mb-1">Receipt note <span class="text-muted fw-normal">(optional)</span></label>
+                    <button type="button" class="btn btn-sm btn-outline-secondary" id="loadSuggestedReceipt">Load suggested wording</button>
+                </div>
                 <textarea class="form-control @error('receipt_note') is-invalid @enderror" id="receiptNote" name="receipt_note"
                     rows="2" maxlength="500" placeholder="e.g. Goods sold are not returnable. Thank you for your patronage.">{{ old('receipt_note', $company->receipt_note) }}</textarea>
                 @error('receipt_note')<div class="invalid-feedback">{{ $message }}</div>@enderror
@@ -166,10 +175,15 @@
                 </div>
             </div>
             <div class="mb-0">
-                <label for="invoiceTerms" class="form-label">Terms and conditions</label>
+                <div class="d-flex justify-content-between align-items-center">
+                    <label for="invoiceTerms" class="form-label mb-1">Terms and conditions</label>
+                    <button type="button" class="btn btn-sm btn-outline-secondary" id="loadSuggestedTerms">Load suggested wording</button>
+                </div>
                 <textarea class="form-control @error('invoice_terms') is-invalid @enderror" id="invoiceTerms" name="invoice_terms"
-                    rows="6" maxlength="5000" placeholder="Paste the ACAS-supplied wording here.">{{ old('invoice_terms', $company->invoice_terms) }}</textarea>
+                    rows="12" maxlength="5000" placeholder="Type or paste the wording here.">{{ old('invoice_terms', $company->invoice_terms) }}</textarea>
                 @error('invoice_terms')<div class="invalid-feedback">{{ $message }}</div>@enderror
+                <div class="form-text">Printed on quotations and invoices. Edit it freely, one clause per line. The suggested wording is general and should be reviewed by ACAS before it is relied on.</div>
+                <script type="application/json" id="suggestedTermsData">@json($suggestedTerms)</script>
             </div>
         </div>
     </div>
@@ -181,6 +195,18 @@
 @push('scripts')
 <script>
     $(function () {
+        // suggested wording for terms and the receipt note; asks before replacing what is there
+        var sug = {};
+        try { sug = JSON.parse(document.getElementById('suggestedTermsData').textContent); } catch (e) {}
+        function load(btn, field, text) {
+            if (!text) return;
+            var cur = $.trim($(field).val());
+            if (cur && cur !== $.trim(text) && !window.confirm('Replace the wording now in this box with the suggested wording?')) return;
+            $(field).val(text).trigger('input');
+        }
+        $('#loadSuggestedTerms').on('click', function () { load(this, '#invoiceTerms', sug.terms); });
+        $('#loadSuggestedReceipt').on('click', function () { load(this, '#receiptNote', sug.receipt); });
+
         // Partial-payment controls don't matter once full payment is
         // required — grey them out rather than leaving a confusing,
         // contradictory-looking combination on screen.

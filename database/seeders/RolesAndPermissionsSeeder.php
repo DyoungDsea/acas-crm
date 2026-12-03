@@ -58,6 +58,9 @@ class RolesAndPermissionsSeeder extends Seeder
             'commissions.view', 'commissions.manage',
             'contracts.view', 'contracts.manage', 'outreach.view', 'outreach.manage',
             'procurement.view', 'procurement.manage',
+            'fleet.view', 'fleet.manage', 'logistics.view', 'logistics.manage',
+            'farms.view', 'farms.manage',
+            'returns.manage',
         ];
 
         foreach ($all as $name) {
@@ -72,6 +75,9 @@ class RolesAndPermissionsSeeder extends Seeder
             'management' => array_values(array_diff($all, ['users.manage', 'settings.manage'])),
 
             'sales_manager' => [
+                'returns.manage',
+                'farms.view', 'farms.manage',
+                'fleet.view', 'fleet.manage', 'logistics.view', 'logistics.manage',
                 'procurement.view', 'procurement.manage',
                 'contracts.view', 'contracts.manage', 'outreach.view', 'outreach.manage',
                 'homes.view', 'homes.manage', 'commissions.view',
@@ -83,6 +89,8 @@ class RolesAndPermissionsSeeder extends Seeder
 
             // (own only)
             'sales_representative' => [
+                'farms.view',
+                'fleet.view', 'logistics.view',
                 'procurement.view',
                 'contracts.view', 'outreach.view',
                 'homes.view', 'homes.manage',
@@ -92,11 +100,16 @@ class RolesAndPermissionsSeeder extends Seeder
             ],
 
             'inventory_officer' => [
+                'farms.view',
+                'fleet.view', 'fleet.manage', 'logistics.view', 'logistics.manage',
                 'procurement.view', 'procurement.manage',
                 'contacts.view', 'orders.view', 'products.manage', 'stock.view', 'stock.manage', 'deliveries.manage',
             ],
 
             'finance_officer' => [
+                'returns.manage',
+                'farms.view',
+                'fleet.view', 'logistics.view',
                 'procurement.view', 'procurement.manage',
                 'contracts.view', 'contracts.manage', 'outreach.view',
                 'homes.view', 'commissions.view', 'commissions.manage',
@@ -107,12 +120,17 @@ class RolesAndPermissionsSeeder extends Seeder
             ],
 
             'technical_officer' => [
+                'farms.view', 'farms.manage',
+                'fleet.view', 'fleet.manage', 'logistics.view', 'logistics.manage',
                 'contracts.view', 'outreach.view', 'outreach.manage',
                 'documents.view', 'documents.upload',
                 'contacts.view', 'orders.view', 'stock.view', 'deliveries.manage', 'service.view', 'service.manage',
             ],
 
             'supervisor' => [
+                'returns.manage',
+                'farms.view', 'farms.manage',
+                'fleet.view', 'fleet.manage', 'logistics.view', 'logistics.manage',
                 'procurement.view',
                 'contracts.view', 'contracts.manage', 'outreach.view', 'outreach.manage',
                 'homes.view', 'homes.manage',
@@ -123,7 +141,7 @@ class RolesAndPermissionsSeeder extends Seeder
             ],
 
             // (own only)
-            'field_officer' => ['contacts.view', 'outreach.view', 'outreach.manage', 'documents.view', 'documents.upload', 'service.view', 'service.manage'],
+            'field_officer' => ['contacts.view', 'outreach.view', 'outreach.manage', 'documents.view', 'documents.upload', 'service.view', 'service.manage', 'farms.view', 'farms.manage'],
 
             // the original general role, plus quotations and viewing stock
             'staff' => [

@@ -150,6 +150,11 @@ $editingId = old('order_id');
                         @elseif ($row->status !== 'void')
                             <span class="text-muted small">Has payments</span>
                         @endif
+                        @if ($row->status !== 'void')
+                            @can('returns.manage')
+                                <a href="{{ route('company.returns.create', ['company' => $company->slug, 'order' => $row->id]) }}" class="btn btn-sm btn-outline-warning">Return</a>
+                            @endcan
+                        @endif
                     </td>
                 </tr>
                 @empty

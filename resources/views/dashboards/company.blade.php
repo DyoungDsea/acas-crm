@@ -142,6 +142,8 @@
     </div>
 </div>
 
+@include('dashboards._company-insights')
+
 {{-- Pharmacy-only. Every other company type has no stock table to
      alert on yet, so this section is entirely absent for them rather
      than shown empty. --}}

@@ -47,6 +47,21 @@ class DocumentNumber
         return self::next('shipments', 'reference', $companyName, 'SH');
     }
 
+    public static function trip(string $companyName): string
+    {
+        return self::next('logistics_trips', 'trip_number', $companyName, 'TR');
+    }
+
+    public static function processingRun(string $companyName): string
+    {
+        return self::next('processing_runs', 'run_number', $companyName, 'PR');
+    }
+
+    public static function creditNote(string $companyName): string
+    {
+        return self::next('credit_notes', 'credit_number', $companyName, 'CN');
+    }
+
     public static function receipt(string $companyName): string
     {
         return self::next('receipts', 'receipt_number', $companyName);

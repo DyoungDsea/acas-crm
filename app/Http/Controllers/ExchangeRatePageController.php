@@ -13,7 +13,7 @@ class ExchangeRatePageController extends Controller
 {
     public function index(Company $company)
     {
-        abort_unless($company->type === 'trading', 404);
+        abort_unless(in_array($company->type, array_merge(['trading'], Company::FARM_UNIT_TYPES), true), 404);
 
         $rates = ExchangeRate::where('company_id', $company->id)->orderByDesc('effective_on')->orderBy('currency')->limit(100)->get();
         $current = [];
@@ -32,7 +32,7 @@ class ExchangeRatePageController extends Controller
 
     public function store(Request $request, Company $company)
     {
-        abort_unless($company->type === 'trading', 404);
+        abort_unless(in_array($company->type, array_merge(['trading'], Company::FARM_UNIT_TYPES), true), 404);
 
         $data = $request->validate([
             'currency' => ['required', Rule::in(array_keys(ExchangeRate::CURRENCIES)), 'not_in:NGN'],
@@ -50,7 +50,7 @@ class ExchangeRatePageController extends Controller
 
     public function destroy(Company $company, string $rate)
     {
-        abort_unless($company->type === 'trading', 404);
+        abort_unless(in_array($company->type, array_merge(['trading'], Company::FARM_UNIT_TYPES), true), 404);
         ExchangeRate::where('company_id', $company->id)->where('id', $rate)->firstOrFail()->delete();
 
         return back()->with('status', 'Rate removed.');
